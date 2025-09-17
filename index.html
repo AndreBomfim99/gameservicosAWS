@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ligue os Serviços AWS - Níveis</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 800px;
+            padding: 30px;
+            margin-top: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .instructions {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .instructions p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .pairs-container {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .left-phrase, .right-phrase {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .left-phrase {
+            border-right: 3px solid #3498db;
+        }
+        
+        .right-phrase {
+            border-left: 3px solid #e74c3c;
+        }
+        
+        .connector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #7f8c8d;
+        }
+        
+        .phrase-text {
+            flex-grow: 1;
+            padding: 0 10px;
+            font-size: 1.1rem;
+        }
+        
+        input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+        }
+        
+        .hidden {
+            opacity: 0;
+            transform: scale(0.9);
+            height: 0;
+            padding: 0;
+            margin: 0;
+            overflow: hidden;
+        }
+        
+        .score {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            background: #3498db;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        button#reset {
+            background: #e74c3c;
+        }
+        
+        button#next-level {
+            background: #27ae60;
+            display: none;
+        }
+        
+        .success-message {
+            text-align: center;
+            font-size: 1.8rem;
+            color: #27ae60;
+            margin: 20px 0;
+            font-weight: bold;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+        }
+        
+        .level-complete {
+            text-align: center;
+            padding: 20px;
+            background-color: #e8f5e9;
+            border-radius: 10px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .level-complete h2 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+        }
+        
+        .level-complete p {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .level-indicator {
+            text-align: center;
+            font-size: 1.3rem;
+            margin-bottom: 15px;
+            color: #3498db;
+            font-weight: bold;
+        }
+        
+        .show {
+            opacity: 1;
+            transform: scale(1);
+            display: block;
+        }
+        
+        @media (max-width: 768px) {
+            .pairs-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .connector {
+                display: none;
+            }
+            
+            .left-phrase, .right-phrase {
+                border: none;
+                border-bottom: 2px solid #3498db;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Ligue os Serviços AWS</h1>
+    
+    <div class="container">
+        <div class="level-indicator">Nível <span id="level-number">1</span> de 12</div>
+        
+        <div class="instructions">
+            <p><strong>Como jogar:</strong> Conecte os nomes dos serviços AWS com suas descrições marcando os checkboxes dos pares corretos.</p>
+            <p>Quando você marcar um par correto, ele desaparecerá. Complete todos os 10 pares para avançar para o próximo nível!</p>
+            <p>Obs.: Os níveis não são níveis de dificuldade, mas apenas para deixar uma interface mais agradável ao usuário.</p>
+        </div>
+        
+        <div class="score">Pares restantes: <span id="remaining">10</span></div>
+        
+        <div id="pairs-container" class="pairs-container">
+            <!-- Os pares serão inseridos aqui via JavaScript -->
+        </div>
+        
+        <div id="level-complete" class="level-complete">
+            <h2>Nível Concluído!</h2>
+            <p>Você completou todos os pares deste nível.</p>
+            <button id="next-level">Próximo Nível</button>
+        </div>
+        
+        <div id="success-message" class="success-message">Parabéns! Você completou todos os níveis!</div>
+        
+        <div class="controls">
+            <button id="reset">Reiniciar Nível</button>
+            <button id="hint">Dica</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Dados do jogo - pares de serviços AWS
+            const allPhrasePairs = [
+                { left: "Amazon Athena", right: "Serviço de consulta interativa que permite analisar dados diretamente no Amazon S3 usando SQL padrão. Não requer infraestrutura para configurar ou gerenciar.", id: 1 },
+                { left: "Amazon EMR", right: "Plataforma gerenciada de big data para executar frameworks como Apache Spark e Hadoop. Processa e analisa grandes volumes de dados de forma distribuída.", id: 2 },
+                { left: "AWS Glue", right: "Serviço ETL (Extract, Transform, Load) totalmente gerenciado. Prepara e carrega dados para análise, catalogando automaticamente os metadados.", id: 3 },
+                { left: "Amazon Kinesis", right: "Plataforma para ingestão e processamento em tempo real de dados streaming (vídeo, áudio, logs) em grande escala e com baixa latência.", id: 4 },
+                { left: "Amazon OpenSearch Service", right: "Serviço gerenciado para deploy do OpenSearch. Oferece busca, análise e visualização de dados em tempo real para logs e aplicações.", id: 5 },
+                { left: "Amazon QuickSight", right: "Serviço de business intelligence (BI) escalável e sem servidor. Cria dashboards e visualizações interativas a partir de dados da AWS e outras fontes.", id: 6 },
+                { left: "Amazon Redshift", right: "Data warehouse rápido, escalável e totalmente gerenciado para análise de dados em petabytes usando SQL e ferramentas de BI.", id: 7 },
+                { left: "Amazon EventBridge", right: "Barramento de eventos sem servidor que conecta aplicações usando dados de eventos de fontes da AWS, SaaS e próprias.", id: 8 },
+                { left: "Amazon SNS", right: "Serviço de mensageria pub/sub (publicação/assinatura) totalmente gerenciado para coordenar a entrega de mensagens para assinantes.", id: 9 },
+                { left: "Amazon SQS", right: "Serviço de fila de mensagens gerenciada que permite desacoplar e escalar microsserviços, sistemas distribuídos e aplicações sem servidor.", id: 10 },
+                { left: "AWS Step Functions", right: "Coordena os componentes de aplicações distribuídas como um fluxo de trabalho visual. Orquestra microsserviços e processos de longo prazo.", id: 11 },
+                { left: "Amazon Connect", right: "Central de contato omnichannel na nuvem, fácil de usar e escalável. Oferece experiência personalizada para clientes a um custo reduzido.", id: 12 },
+                { left: "Amazon SES", right: "Serviço de e-mail econômico para enviar e receber mensagens de forma massiva. Ideal para transacionais, marketing e boletins.", id: 13 },
+                { left: "AWS Budgets", right: "Permite definir orçamentos personalizados e receber alertas quando seus custos ou uso excederem (ou forem previstos exceder) o valor definido.", id: 14 },
+                { left: "Relatórios de custo e uso da AWS", right: "Fornece conjuntos de dados detalhados com custos e uso da AWS. Pode é entregue em um bucket do S3 para análise detalhada.", id: 15 },
+                { left: "AWS Cost Explorer", right: "Ferramenta com interface visual para analisar seus custos e uso da AWS ao longo do tempo. Permite identificar tendências e otimizar gastos.", id: 16 },
+                { left: "AWS Marketplace", right: "Catálogo digital para encontrar, comprar e implantar software de terceiros que é executado na AWS, incluindo AMIs, SaaS e contêineres.", id: 17 },
+                { left: "AWS Batch", right: "Executa jobs de computação em lote em qualquer escala. Dinamicamente provisiona a quantidade e tipo ideal de recursos de computação.", id: 18 },
+                { left: "Amazon EC2", right: "Serviço de computação em nuvem que oferece capacidade redimensionável na forma de instâncias virtuais (máquinas virtuais) na nuvem.", id: 19 },
+                { left: "AWS Elastic Beanstalk", right: "Serviço para implantar e escalar aplicações web e serviços facilmente. Gerencia a infraestrutura, provisionamento de carga and monitoramento.", id: 20 },
+                { left: "Amazon Lightsail", right: "Oferece planos simples para criar aplicações e sites com um custo previsível. Inclui tudo necessário para projetos simples.", id: 21 },
+                { left: "AWS Outposts", right: "Oferece infraestrutura AWS, serviços e operações em seu datacenter local (on-premises) para uma experiência híbrida consistente.", id: 22 },
+                { left: "Amazon ECR", right: "Registro de contêineres Docker totalmente gerenciado. Oferece alto desempenho e facilita o armazenamento, gerenciamento e deploy de imagens.", id: 23 },
+                { left: "Amazon ECS", right: "Serviço de orquestração de contêineres altamente escalável para executar aplicações em containers Docker na AWS sem gerenciar servidores.", id: 24 },
+                { left: "Amazon EKS", right: "Serviço gerenciado para executar Kubernetes na AWS. Elimina a necessidade de instalar e operar seu próprio cluster Kubernetes.", id: 25 },
+                { left: "AWS Support", right: "Oferece suporte técnico e recursos para ajudar a resolver problemas, otimizar custos e melhorar o desempenho na nuvem.", id: 26 },
+                { left: "Amazon Aurora", right: "Banco de dados relacional compatível com MySQL e PostgreSQL. Oferece desemvenho de alta escala, disponibilidade e durabilidade com custo reduzido.", id: 27 },
+                { left: "Amazon DocumentDB", right: "Banco de dados de documentos rápido e escalável, compatível com MongoDB. Gerencia JSON em escala, com alta disponibilidade.", id: 28 },
+                { left: "Amazon DynamoDB", right: "Banco de dados NoSQL rápido e flexível, totalmente gerenciado. Oferece baixa latência para qualquer escala, com chave-valor e documentos.", id: 29 },
+                { left: "Amazon ElastiCache", right: "Serviço gerenciado para deploy e operação de Redis ou Memcached na nuvem. Melhora desempenho de aplicações com cache em memória.", id: 30 },
+                { left: "Amazon Neptune", right: "Serviço de banco de dados de grafos rápido e confiável. Projetado para aplicações que trabalham com dados altamente conectados.", id: 31 },
+                { left: "Amazon RDS", right: "Facilita a configuração e operação de bancos relacionais na nuvem. Automatiza provisionamento, backups, patches e escalonamento.", id: 32 },
+                { left: "AWS CLI", right: "Interface de linha de comando unificada para gerenciar serviços AWS. Permite automatizar tarefas via scripts diretamente do terminal.", id: 33 },
+                { left: "AWS CodeBuild", right: "Serviço de integração contínua totalmente gerenciado. Compila código-fonte, executa testes e produz pacotes de software prontos.", id: 34 },
+                { left: "AWS CodePipeline", right: "Serviço de entrega contínua para automatizar o pipeline de release. Modela e visualiza as etapas para liberar novas versões.", id: 35 },
+                { left: "AWS X-Ray", right: "Ajuda desenvolvedores a analisar e depurar aplicações distribuídas em produção. Rastreia requisições desde a origem até os microsserviços.", id: 36 },
+                { left: "Amazon AppStream 2.0", right: "Serviço de desktop virtual seguro que permite stream de aplicações desktop da AWS para qualquer dispositivo com um navegador.", id: 37 },
+                { left: "Amazon WorkSpaces", right: "Serviço de desktop virtual (DaaS) totalmente gerenciado e seguro. Permite provisionar desktops Windows ou Linux na nuvem.", id: 38 },
+                { left: "Amazon WorkSpaces Secure Browser", right: "Fornece navegação web segura e isolada na nuvem. Acesso temporário a sites internos ou da internet sem download de dados.", id: 39 },
+                { left: "AWS Amplify", right: "Conjunto de ferramentas and serviços para criar e implantar aplicações web e móveis escaláveis e seguras, com back-end completo.", id: 40 },
+                { left: "AWS AppSync", right: "Cria APIs GraphQL escaláveis para se conectar a fontes de dados. Gerencia sincronização de dados em tempo real e offline.", id: 41 },
+                { left: "AWS IoT Core", right: "Serviço de nuvem gerenciado que permite que dispositivos IoT se conectem de forma segura e interajam com aplicações na nuvem AWS.", id: 42 },
+                { left: "Amazon Comprehend", right: "Serviço de PNL (Processamento de Linguagem Natural) para descobrir insights e relações em texto, como sentimentos e tópicos.", id: 43 },
+                { left: "Amazon Kendra", right: "Serviço de busca inteligente empresarial. Encontra informações precisas em documentos e dados internos usando ML.", id: 44 },
+                { left: "Amazon Lex", right: "Serviço para construir interfaces de conversação (chatbots) usando voz e texto. Utiliza a mesma tecnologia da Alexa.", id: 45 },
+                { left: "Amazon Polly", right: "Serviço que transforma texto em fala realista. Oferece diversas vozes e idiomas para criar aplicações que falam.", id: 46 },
+                { left: "Amazon Q", right: "Assistente de IA generativa para trabalho. Ajuda com tarefas, geração de conteúdo e tomada de decisão baseada em dados da AWS.", id: 47 },
+                { left: "Amazon Rekognition", right: "API de análise de imagens e vídeos usando ML. Identifica objetos, pessoas, texto, cenas e atividades, e realiza reconhecimento facial.", id: 48 },
+                { left: "Amazon SageMaker", right: "Serviço completo para desenvolvedores e cientistas de dados para construir, treinar e implantar modelos de machine learning em escala.", id: 49 },
+                { left: "Amazon Textract", right: "Extrai texto e dados estruturados de documentos digitalizados (PDFs, imagens) usando reconhecimento óptico de caracteres (OCR) inteligente.", id: 50 },
+                { left: "Amazon Transcribe", right: "Serviço de reconhecimento de fala automático que converte áudio em texto. Gera transcrições precisas com pontuação.", id: 51 },
+                { left: "Amazon Translate", right: "Serviço de tradução neural automática. Traduz texto entre diversos idiomas de forma rápida, precisa e natural.", id: 52 },
+                { left: "AWS Auto Scaling", right: "Monitora suas aplicações e ajusta automaticamente a capacidade para manter desempenho estável e previsível ao menor custo.", id: 53 },
+                { left: "AWS CloudFormation", right: "Modela e provisiona recursos da AWS e de terceiros como código (infraestrutura como código) usando templates JSON ou YAML.", id: 54 },
+                { left: "AWS CloudTrail", right: "Grava e monitora chamadas de API na sua conta AWS. Fornece histórico de atividade para governança, conformidade e auditoria.", id: 55 },
+                { left: "Amazon CloudWatch", right: "Serviço de monitoramento e observabilidade para recursos e aplicações AWS. Coleta métricas, logs e define alarmes.", id: 56 },
+                { left: "AWS Compute Optimizer", right: "Recomenda otimizações de recursos para reduzir custos e melhorar o desempenho de workloads na AWS analisando padrões de uso.", id: 57 },
+                { left: "AWS Config", right: "Avalia, audita e avalia as configurações dos seus recursos AWS. Rastreia mudanças e relação com regras de conformidade internas.", id: 58 },
+                { left: "AWS Control Tower", right: "A maneira mais fácil de configurar e governar um ambiente multi-conta AWS seguro e em conformidade com best practices.", id: 59 },
+                { left: "AWS Health Dashboard", right: "Fornece alertas personalizados e orientação de remediation para eventos que afetam a saúde de seus recursos e serviços AWS.", id: 60 },
+                { left: "AWS License Manager", right: "Simplifica o gerenciamento de licenças de software de fornecedores como Microsoft, SAP, Oracle em ambientes AWS and on-premises.", id: 61 },
+                { left: "Console de Gerenciamento da AWS", right: "Interface web baseada em navegador para acessar e gerenciar seus recursos e serviços na nuvem AWS.", id: 62 },
+                { left: "AWS Organizations", right: "Serviço de gerenciamento de contas para centralmente governar seu ambiente AWS conforme sua empresa escala.", id: 63 },
+                { left: "AWS Service Catalog", right: "Permite criar e gerenciar catálogos de recursos aprovados para uso na AWS, padronizando implantações e garantindo governança.", id: 64 },
+                { left: "Service Quotas", right: "Permite visualizar e gerenciar suas cotas (também conhecidas como limites) para muitos serviços AWS em uma única localização.", id: 65 },
+                { left: "AWS Systems Manager", right: "Oferece visibilidade e controle operacional sobre sua infraestrutura AWS. Agrupa recursos para visualizar dados operacionais e automatizar tarefas.", id: 66 },
+                { left: "AWS Trusted Advisor", right: "Analisa seu ambiente AWS and fornece recomendações em cinco categorias: custo, desempenho, segurança, tolerância a falhas e cotas.", id: 67 },
+                { left: "AWS Well-Architected Tool", right: "Avalia suas workloads com base no Well-Architected Framework, fornecendo recomendações para construir infraestrutura segura e eficiente.", id: 68 },
+                { left: "AWS Application Discovery Service", right: "Coleta informações sobre datacenters locais (servidores, dependências) para ajudar no planejamento de migrações para a AWS.", id: 69 },
+                { left: "AWS Application Migration Service", right: "Replica servidores físicos, virtuais ou de nuvem para a AWS, simplificando a migração de aplicações com lift-and-shift.", id: 70 },
+                { left: "AWS DMS", right: "Serviço para migrar bancos de dados relacionais, data warehouses e NoSQL para a AWS de forma contínua e com alta disponibilidade.", id: 71 },
+                { left: "Migration Evaluator", right: "(Anteriormente TSO Logic) Fornece recomendações de dimensionamento e estimativas de custo para planejar migrações para a nuvem AWS.", id: 72 },
+                { left: "AWS Migration Hub", right: "Fornece uma localização única para rastrear o progresso de migração de aplicações em múltiplas ferramentas e serviços da AWS.", id: 73 },
+                { left: "AWS SCT", right: "Converte automaticamente o schema de um banco de dados de um mecanismo para outro (ex: Oracle para Amazon Aurora).", id: 74 },
+                { left: "Família AWS Snow", right: "Dispositivos físicos (Snowcone, Snowball, Snowmobile) para coleta e processamento de dados na borda e migração offline em grande escala.", id: 75 },
+                { left: "Amazon API Gateway", right: "Serviço para criar, publicar e gerenciar APIs em qualquer escala. Age como porta de entrada para aplicações backend.", id: 76 },
+                { left: "Amazon CloudFront", right: "Rede de entrega de conteúdo (CDN) rápida e segura para distribuir conteúdo estático e dinâmico com baixa latência e alta transferência.", id: 77 },
+                { left: "AWS Direct Connect", right: "Estabelece uma conexão de rede dedicada e privada entre seu datacenter local and a AWS, aumentando largura de banda e reduzindo custos.", id: 78 },
+                { left: "AWS Global Accelerator", right: "Melhora a disponibilidade e desempenho de aplicações globais usando a rede global da AWS para rotear o tráfego do usuário.", id: 79 },
+                { left: "AWS PrivateLink", right: "Permite acesso privado e seguro a serviços AWS, SaaS e próprios entre VPCs e redes locais, sem expor tráfego à internet.", id: 80 },
+                { left: "Amazon Route 53", right: "Serviço de DNS web escalável e altamente disponível. Roteia tráfego para aplicações e gerencia domínios.", id: 81 },
+                { left: "AWS Transit Gateway", right: "Conecta VPCs e redes locais através de um hub central. Simplifica a arquitetura de rede e gerencia a conectividade peer-to-peer.", id: 82 },
+                { left: "Amazon VPC", right: "Permite provisionar uma seção isolada e logicamente definida da nuvem AWS onde você pode lançar recursos em uma rede virtual.", id: 83 },
+                { left: "AWS VPN", right: "Estabelece uma conexão segura e criptografada entre sua rede corporativa e sua VPC na AWS através de uma VPN IPsec.", id: 84 },
+                { left: "AWS Site-to-Site VPN", right: "Cria um túnel VPN seguro entre seu dispositivo de rede (router/firewall) e um Virtual Private Gateway em sua VPC AWS.", id: 85 },
+                { left: "AWS Client VPN", right: "Serviço de VPN gerenciado que permite usuários remotos acessarem com segurança recursos AWS e redes on-premises.", id: 86 },
+                { left: "AWS Artifact", right: "Portal central para acessar relatórios de conformidade da AWS e contratos de confidencialidade (NDA) sob demanda.", id: 87 },
+                { left: "AWS Audit Manager", right: "Automatiza a coleta contínua de evidências para simplificar a auditoria de conformidade de riscos e regulatórios na AWS.", id: 88 },
+                { left: "AWS ACM", right: "Provisiona, gerencia e implanta certificados SSL/TLS para uso com serviços AWS. Automatiza a renovação de certificados.", id: 89 },
+                { left: "AWS CloudHSM", right: "Serviço de hardware security module (HSM) gerenciado na nuvem para gerar e usar chaves criptográficas em padrões de compliance.", id: 90 },
+                { left: "Amazon Cognito", right: "Oferece inscrição, login e controle de acesso para aplicações web and móveis. Fornece diretório de usuários e federação de identidade.", id: 91 },
+                { left: "Amazon Detective", right: "Facilita a análise de segurança investigativa para identificar a causa raiz de potenciais issues de segurança ou atividades suspeitas.", id: 92 },
+                { left: "AWS Directory Service", right: "Oferece diretórios Microsoft Active Directory gerenciados na AWS para usuários e grupos gerenciarem recursos e aplicações.", id: 93 },
+                { left: "AWS Firewall Manager", right: "Gerena centralmente as regras de firewall em todas as suas contas e aplicações na AWS, simplificando a administração de segurança.", id: 94 },
+                { left: "Amazon GuardDuty", right: "Serviço de detecção de ameaças inteligente que monitora continuamente sua rede e contas em busca de atividades maliciosas.", id: 95 },
+                { left: "AWS IAM", right: "Controla de forma segura o acesso aos serviços e recursos da AWS para usuários, criando e gerenciando permissões e políticas.", id: 96 },
+                { left: "Centro de Identidade do AWS IAM", right: "(Em preview) Interface central para gerenciar acesso a aplicações em múltiplos provedores de identidade (IdPs) para seus usuários.", id: 97 },
+                { left: "Amazon Inspector", right: "Testa automaticamente workloads em busca de vulnerabilidades de segurança e exposições não intencionais na rede.", id: 98 },
+                { left: "AWS KMS", right: "Serviço gerenciado para criar e controlar chaves criptográficas usadas para criptografar seus dados na AWS e em suas aplicações.", id: 99 },
+                { left: "Amazon Macie", right: "Serviço de segurança que usa ML para descobrir, classificar e proteger dados sensíveis armazenados no Amazon S3 automaticamente.", id: 100 },
+                { left: "AWS RAM", right: "Compartilha de forma fácil e segura recursos AWS entre contas da AWS, dentro de sua Organization ou com qualquer conta AWS.", id: 101 },
+                { left: "AWS Secrets Manager", right: "Protege segredos (credenciais, chaves API) necessários para acessar suas aplicações e serviços. Rota e gira segredos automaticamente.", id: 102 },
+                { left: "AWS Security Hub", right: "Fornece uma visão abrangente do estado de segurança de alta prioridade em sua conta AWS, agregando e organizando alertas.", id: 103 },
+                { left: "AWS Shield", right: "Serviço gerenciado de proteção contra DDoS (negação de serviço distribuída) que protege aplicações executadas na AWS.", id: 104 },
+                { left: "AWS WAF", right: "Web Application Firewall que protege aplicações web de exploits comuns como SQL injection e cross-site scripting (XSS).", id: 105 },
+                { left: "AWS Fargate", right: "Motor de computação sem servidor para contêineres. Executa contêineres sem precisar gerenciar servidores ou clusters (com ECS/EKS).", id: 106 },
+                { left: "AWS Lambda", right: "Executa código em resposta a eventos sem provisionar ou gerenciar servidores. Cobra apenas pelo tempo de computação consumido.", id: 107 },
+                { left: "AWS Backup", right: "Serviço de backup centralizado e totalmente gerenciado para automatizar e gerenciar backups de dados entre serviços AWS.", id: 108 },
+                { left: "Amazon EBS", right: "Fornece volumes de armazenamento em bloco de alta performance e baixa latência para uso com instâncias Amazon EC2.", id: 109 },
+                { left: "Amazon EFS", right: "Serviço de sistema de arquivos elástico, simples e escalável para uso com instâncias EC2. Cresce e reduz automaticamente.", id: 110 },
+                { left: "AWS Elastic Disaster Recovery", right: "Replica servidores físicos, virtuais e de nuvem em uma região AWS de baixo custo para recuperação de desastres rápida e confiável.", id: 111 },
+                { left: "Amazon FSx", right: "Oferece sistemas de arquivos nativos de alto desempenho para Windows (FSx for Windows) e Lustre (FSx for Lustre) totalmente gerenciados.", id: 112 },
+                { left: "Amazon S3", right: "Armazenamento de objetos escalável, durável e seguro para armazenar e recuperar qualquer quantidade de dados de qualquer lugar.", id: 113 },
+                { left: "Amazon S3 Glacier", right: "Classe de armazenamento do S3 segura, durável e de baixo custo para arquivamento de dados and backup de longo prazo.", id: 114 },
+                { left: "AWS Storage Gateway", right: "Conecta ambientes locais aos armazenamentos em nuvem da AWS, fornecendo integração híbrida para sistemas de arquivo, volumes e fita.", id: 115 }
+            ];
+            
+            const pairsContainer = document.getElementById('pairs-container');
+            const remainingElement = document.getElementById('remaining');
+            const successMessage = document.getElementById('success-message');
+            const resetButton = document.getElementById('reset');
+            const hintButton = document.getElementById('hint');
+            const nextLevelButton = document.getElementById('next-level');
+            const levelCompleteDiv = document.getElementById('level-complete');
+            const levelNumberElement = document.getElementById('level-number');
+            
+            let currentLevel = 1;
+            let remainingPairs = 10;
+            let correctPairs = [];
+            let currentLevelPairs = [];
+            
+            // Inicializar o jogo
+            function initGame() {
+                // Selecionar 10 pares para o nível atual
+                const startIndex = (currentLevel - 1) * 10;
+                currentLevelPairs = allPhrasePairs.slice(startIndex, startIndex + 10);
+                
+                // Se não há mais pares, o jogo acabou
+                if (currentLevelPairs.length === 0) {
+                    successMessage.classList.add('show');
+                    pairsContainer.innerHTML = '';
+                    levelNumberElement.textContent = "12";
+                    return;
+                }
+                
+                pairsContainer.innerHTML = '';
+                remainingPairs = currentLevelPairs.length;
+                remainingElement.textContent = remainingPairs;
+                correctPairs = [];
+                successMessage.classList.remove('show');
+                levelCompleteDiv.classList.remove('show');
+                nextLevelButton.style.display = 'none';
+                levelNumberElement.textContent = currentLevel;
+                
+                // Embaralhar as frases da direita
+                const shuffledRight = [...currentLevelPairs].sort(() => Math.random() - 0.5);
+                
+                // Adicionar pares ao DOM
+                currentLevelPairs.forEach((pair, index) => {
+                    // Criar elemento da frase esquerda
+                    const leftPhrase = document.createElement('div');
+                    leftPhrase.className = 'left-phrase';
+                    leftPhrase.dataset.id = pair.id;
+                    
+                    const leftText = document.createElement('div');
+                    leftText.className = 'phrase-text';
+                    leftText.textContent = pair.left;
+                    
+                    const leftCheckbox = document.createElement('input');
+                    leftCheckbox.type = 'checkbox';
+                    leftCheckbox.dataset.side = 'left';
+                    leftCheckbox.dataset.id = pair.id;
+                    
+                    leftPhrase.appendChild(leftText);
+                    leftPhrase.appendChild(leftCheckbox);
+                    
+                    // Criar conector
+                    const connector = document.createElement('div');
+                    connector.className = 'connector';
+                    connector.textContent = '→';
+                    
+                    // Criar elemento da frase direita (usando a lista embaralhada)
+                    const rightPair = shuffledRight[index];
+                    const rightPhrase = document.createElement('div');
+                    rightPhrase.className = 'right-phrase';
+                    rightPhrase.dataset.id = rightPair.id;
+                    
+                    const rightText = document.createElement('div');
+                    rightText.className = 'phrase-text';
+                    rightText.textContent = rightPair.right;
+                    
+                    const rightCheckbox = document.createElement('input');
+                    rightCheckbox.type = 'checkbox';
+                    rightCheckbox.dataset.side = 'right';
+                    rightCheckbox.dataset.id = rightPair.id;
+                    
+                    rightPhrase.appendChild(rightText);
+                    rightPhrase.appendChild(rightCheckbox);
+                    
+                    // Adicionar ao container
+                    pairsContainer.appendChild(leftPhrase);
+                    pairsContainer.appendChild(connector);
+                    pairsContainer.appendChild(rightPhrase);
+                });
+                
+                // Adicionar event listeners aos checkboxes
+                document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                    checkbox.addEventListener('change', handleCheckboxChange);
+                });
+            }
+            
+            // Manipular mudanças nos checkboxes
+            function handleCheckboxChange(e) {
+                const checkbox = e.target;
+                const id = parseInt(checkbox.dataset.id);
+                const side = checkbox.dataset.side;
+                
+                // Se já é um par correto, não fazer nada
+                if (correctPairs.includes(id)) return;
+                
+                // Encontrar o checkbox correspondente do outro lado
+                const oppositeSide = side === 'left' ? 'right' : 'left';
+                const oppositeCheckbox = document.querySelector(`input[data-side="${oppositeSide}"][data-id="${id}"]`);
+                
+                // Se ambos os checkboxes estão marcados, verificar se é um par correto
+                if (checkbox.checked && oppositeCheckbox && oppositeCheckbox.checked) {
+                    // Verificar se é um par válido (mesmo ID)
+                    if (checkbox.dataset.id === oppositeCheckbox.dataset.id) {
+                        // Par correto - esconder os elementos
+                        const leftElement = document.querySelector(`.left-phrase[data-id="${id}"]`);
+                        const rightElement = document.querySelector(`.right-phrase[data-id="${id}"]`);
+                        const connector = leftElement.nextElementSibling;
+                        
+                        leftElement.classList.add('hidden');
+                        rightElement.classList.add('hidden');
+                        if (connector && connector.classList.contains('connector')) {
+                            connector.classList.add('hidden');
+                        }
+                        
+                        // Adicionar à lista de pares corretos
+                        correctPairs.push(id);
+                        
+                        // Atualizar contador
+                        remainingPairs--;
+                        remainingElement.textContent = remainingPairs;
+                        
+                        // Verificar se o nível foi concluído
+                        if (remainingPairs === 0) {
+                            levelCompleteDiv.classList.add('show');
+                            nextLevelButton.style.display = 'inline-block';
+                        }
+                    } else {
+                        // Par incorreto - desmarcar os checkboxes
+                        setTimeout(() => {
+                            checkbox.checked = false;
+                            oppositeCheckbox.checked = false;
+                        }, 500);
+                    }
+                }
+            }
+            
+            // Avançar para o próximo nível
+            function nextLevel() {
+                currentLevel++;
+                initGame();
+            }
+            
+            // Fornecer uma dica
+            function provideHint() {
+                if (remainingPairs === 0) return;
+                
+                // Encontrar um par que ainda não foi descoberto
+                const undiscoveredPairs = currentLevelPairs.filter(pair => !correctPairs.includes(pair.id));
+                if (undiscoveredPairs.length === 0) return;
+                
+                const randomPair = undiscoveredPairs[Math.floor(Math.random() * undiscoveredPairs.length)];
+                
+                // Destacar visualmente o par correto
+                const leftElement = document.querySelector(`.left-phrase[data-id="${randomPair.id}"]`);
+                const rightElement = document.querySelector(`.right-phrase[data-id="${randomPair.id}"]`);
+                
+                if (leftElement) leftElement.style.backgroundColor = '#d4edda';
+                if (rightElement) rightElement.style.backgroundColor = '#d4edda';
+                
+                setTimeout(() => {
+                    if (leftElement) leftElement.style.backgroundColor = '';
+                    if (rightElement) rightElement.style.backgroundColor = '';
+                }, 2000);
+            }
+            
+            // Event listeners para os botões
+            resetButton.addEventListener('click', initGame);
+            hintButton.addEventListener('click', provideHint);
+            nextLevelButton.addEventListener('click', nextLevel);
+            
+            // Iniciar o jogo
+            initGame();
+        });
+    </script>
+</body>
+</html>
